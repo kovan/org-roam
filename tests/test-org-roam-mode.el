@@ -34,6 +34,21 @@
             :to-equal
             "rg --follow --only-matching --vimgrep --pcre2 --ignore-case --glob \"*.org\" --glob \"*.org.gpg\" --glob \"*.org.age\" --file /tmp/regex /tmp/org\\ roam")))
 
+(describe "org-roam-imenu-create-index"
+  (it "indexes section headings and reference rows"
+    (with-temp-buffer
+      (org-roam-mode)
+      (let ((inhibit-read-only t))
+        (insert "Backlinks:\n")
+        (insert "foo.org:12:3 Some preview text\n")
+        (insert "Unlinked References:\n")
+        (insert "bar.org:2:8 Another preview\n"))
+      (expect (mapcar #'car (org-roam-imenu-create-index))
+              :to-equal '("Backlinks:"
+                          "Unlinked References:"
+                          "foo.org:12:3"
+                          "bar.org:2:8")))))
+
 (provide 'test-org-roam-mode)
 
 ;;; test-org-roam-mode.el ends here

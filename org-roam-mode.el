@@ -170,6 +170,18 @@ and `:slant'."
     map)
   "Parent keymap for all keymaps of modes derived from `org-roam-mode'.")
 
+(defun org-roam-imenu-create-index ()
+  "Create an imenu index for an `org-roam-mode' buffer."
+  (save-excursion
+    (let (index)
+      (goto-char (point-min))
+      (while (re-search-forward "^\\([^ \t\n].*?:\\)$" nil t)
+        (push (cons (match-string-no-properties 1) (line-beginning-position)) index))
+      (goto-char (point-min))
+      (while (re-search-forward "^\\([^:\n]+:[0-9]+:[0-9]+\\)\\(?:\\s-+\\|$\\)" nil t)
+        (push (cons (match-string-no-properties 1) (line-beginning-position)) index))
+      (nreverse index))))
+
 (define-derived-mode org-roam-mode magit-section-mode "Org-roam"
   "Major mode for displaying relevant information about Org-roam nodes.
 This mode is used by special Org-roam buffers, such as persistent
@@ -181,7 +193,8 @@ interact with."
   :group 'org-roam
   (face-remap-add-relative 'header-line 'org-roam-header-line)
   ;; https://github.com/meedstrom/org-node/issues/149
-  (setq-local font-lock-defaults nil))
+  (setq-local font-lock-defaults nil)
+  (setq-local imenu-create-index-function #'org-roam-imenu-create-index))
 
 ;;; Buffers
 (defvar org-roam-buffer-current-node nil
